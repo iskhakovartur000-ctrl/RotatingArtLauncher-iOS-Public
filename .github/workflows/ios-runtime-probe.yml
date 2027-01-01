@@ -1,0 +1,29 @@
+name: iOS Runtime Probe
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "RuntimeProbe/**"
+      - "ProbePlugin/**"
+      - ".github/workflows/ios-runtime-probe.yml"
+
+jobs:
+  build-ios-simulator:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "11.0.x"
+      - name: Install iOS workload
+        run: dotnet workload install maui-ios
+      - name: Build plugin assembly
+        run: dotnet build ProbePlugin/ProbePlugin.csproj -c Debug
+      - name: Build iOS simulator app
+        run: >
+          dotnet build RuntimeProbe/RuntimeProbe.csproj
+          -f net11.0-ios
+          -c Debug
+          -p:RuntimeIdentifier=iossimulator-arm64
+          -p:EnableCodeSigning=false
